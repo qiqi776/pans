@@ -4,6 +4,11 @@
 #include <memory>
 #include <string>
 #include <string_view>
+
+#include <pans/export.h>
+#include <pans/logger/appender.h>
+#include <pans/logger/log_level.h>
+
 namespace pans {
 
 namespace detail {
@@ -15,6 +20,7 @@ class PANS_API Logger final {
     class Impl;
     explicit Logger(std::string name = "root");
     ~Logger();
+
     Logger(const Logger &) = delete;
     Logger &operator=(const Logger &) = delete;
     Logger(Logger &&) = delete;
@@ -22,14 +28,14 @@ class PANS_API Logger final {
 
     [[nodiscard]] bool shouldLog(LogLevel::Level level) const noexcept;
     void setLevel(LogLevel::Level level) noexcept;
-    [[nodiscard]] LogLevel::level getLevel() const noexcept;
+    [[nodiscard]] LogLevel::Level getLevel() const noexcept;
     [[nodiscard]] std::string_view getName() const noexcept;
 
     void setFormatter(std::string_view pattern);
     [[nodiscard]] std::string getFormatterPattern() const;
     void addAppender(AppenderPtr appender);
     void removeAppender(const AppenderPtr &appender);
-    void clearAppender();
+    void clearAppenders();
 
     void flush();
     void sync();

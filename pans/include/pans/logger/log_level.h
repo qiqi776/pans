@@ -1,16 +1,16 @@
 #ifndef PANS_INCLUDE_PANS_LOGGER_LOG_LEVEL_H
 #define PANS_INCLUDE_PANS_LOGGER_LOG_LEVEL_H
 
-#include <cstdint>
 #include <string_view>
 
 #include <pans/export.h>
+#include <pans/macros.h>
 
 namespace pans {
 
 class PANS_API LogLevel final {
   public:
-    enum class Level : std::uint8_t {
+    enum class Level : u8 {
         LOG_LV_DEBUG = 1, // 记录调试细节，如变量值，程序执行流程等
         LOG_LV_INFO = 2,  // 记录正常运行的信息
         LOG_LV_WARN = 3,  // 可能存在问题，但是程序还能继续运行

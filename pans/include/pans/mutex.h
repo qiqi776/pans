@@ -1,5 +1,5 @@
-#ifndef PANS_INCLUDE_PANS_MACROS_H
-#define PANS_INCLUDE_PANS_MACROS_H
+#ifndef PANS_INCLUDE_PANS_MUTEX_H
+#define PANS_INCLUDE_PANS_MUTEX_H
 
 #include <atomic>
 #include <emmintrin.h>

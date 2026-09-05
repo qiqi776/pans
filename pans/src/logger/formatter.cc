@@ -5,10 +5,10 @@
 #include <charconv>
 #include <cstdarg>
 #include <cstddef>
-#include <stdexcept>
-#include <string_view>
 #include <unordered_map>
 #include <utility>
+
+#include <pans/macros.h>
 
 namespace pans::detail {
 

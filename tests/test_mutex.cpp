@@ -1,7 +1,6 @@
 #include <atomic>
 #include <chrono>
 #include <cstddef>
-#include <cstdint>
 #include <cstdlib>
 #include <iomanip>
 #include <iostream>
@@ -14,9 +13,11 @@
 #include <thread>
 #include <vector>
 
+#include <pans/macros.h>
+
 constexpr int RUNS = 7;
-uint64_t g_Counter = 0;
-std::uint64_t g_target = 0;
+u64 g_Counter = 0;
+u64 g_target = 0;
 
 class Spinlock {
   public:
@@ -46,10 +47,46 @@ class Spinlock {
     std::atomic_flag m_mutex = ATOMIC_FLAG_INIT;
 };
 
-std::uint64_t OperationsForThread(std::size_t thread_index,
-                                  std::size_t thread_count) {
-    const std::uint64_t base = g_target / thread_count;
-    const std::uint64_t remainder = g_target % thread_count;
+class AtomicWaitLock {
+  public:
+    using Lock = std::lock_guard<AtomicWaitLock>;
+
+    AtomicWaitLock() noexcept = default;
+    ~AtomicWaitLock() noexcept = default;
+
+    AtomicWaitLock(const AtomicWaitLock &) = delete;
+    AtomicWaitLock &operator=(const AtomicWaitLock &) = delete;
+
+    void lock() noexcept {
+        bool expected = false;
+        while (!m_mutex.compare_exchange_weak(expected, true,
+                                              std::memory_order_acquire,
+                                              std::memory_order_relaxed)) {
+            std::atomic_wait_explicit(&m_mutex, true,
+                                      std::memory_order_relaxed);
+            expected = false;
+        }
+    }
+
+    [[nodiscard]] bool try_lock() noexcept {
+        bool expected = false;
+        return m_mutex.compare_exchange_strong(expected, true,
+                                               std::memory_order_acquire,
+                                               std::memory_order_relaxed);
+    }
+
+    void unlock() noexcept {
+        m_mutex.store(false, std::memory_order_release);
+        std::atomic_notify_one(&m_mutex);
+    }
+
+  private:
+    std::atomic<bool> m_mutex{false};
+};
+
+u64 OperationsForThread(std::size_t thread_index, std::size_t thread_count) {
+    const u64 base = g_target / thread_count;
+    const u64 remainder = g_target % thread_count;
     return base + (thread_index < remainder ? 1 : 0);
 }
 
@@ -90,9 +127,9 @@ template <typename Mutex>
 std::chrono::nanoseconds BenchmarkMutex(std::size_t thread_count) {
     Mutex mutex;
     g_Counter = 0;
-    const auto elapsed = BenchmarkThreads(
-        thread_count, [&mutex](std::size_t, uint64_t operations) {
-            for (uint64_t index = 0; index < operations; ++index) {
+    const auto elapsed =
+        BenchmarkThreads(thread_count, [&mutex](std::size_t, u64 operations) {
+            for (u64 index = 0; index < operations; ++index) {
                 std::lock_guard<Mutex> lock(mutex);
                 ++g_Counter;
             }
@@ -140,6 +177,9 @@ int main(int argc, char **argv) {
                     }));
         PrintResult("atomic_flag::Spinlock", Run([&]() {
                         return BenchmarkMutex<Spinlock>(thread_count);
+                    }));
+        PrintResult("atomic_wait", Run([&]() {
+                        return BenchmarkMutex<AtomicWaitLock>(thread_count);
                     }));
         PrintResult("std::mutex", Run([&]() {
                         return BenchmarkMutex<std::mutex>(thread_count);
