@@ -21,3 +21,5 @@ build
 bin
 lib
 .cache/
+
+compile_commands.json
