@@ -8,6 +8,7 @@
 #include <pans/export.h>
 #include <pans/logger/appender.h>
 #include <pans/logger/log_level.h>
+#include <pans/types.h>
 
 namespace pans {
 
