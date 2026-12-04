@@ -2,13 +2,12 @@
 #define PANS_INCLUDE_PANS_LOGGER_LOG_H
 
 #include <cstddef>
-#include <iosfwd>
+#include <ostream>
 #include <string_view>
 
 #include <pans/logger/appender.h>
 #include <pans/logger/log_level.h>
 #include <pans/logger/logger.h>
-#include <pans/macros.h>
 
 namespace pans::detail {
 class PANS_API LogLine final {

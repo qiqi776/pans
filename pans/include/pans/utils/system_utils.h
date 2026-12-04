@@ -2,9 +2,10 @@
 #define PANS_INCLUDE_PANS_UTILS_SYSTEM_UTILS_H
 
 #include <chrono>
+#include <string>
 
 #include <pans/export.h>
-#include <pans/macros.h>
+#include <pans/types.h>
 
 namespace pans {
 [[nodiscard]] PANS_API std::chrono::steady_clock::duration
